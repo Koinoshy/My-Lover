@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chúc Mừng Sinh Nhật Em 🌸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --lotus-light: #ffe3f1;
+      --lotus-mid: #ff7eb3;
+      --lotus-deep: #e83e8c;
+      --lotus-dark: #9c1458;
+      --glass-bg: rgba(255, 255, 255, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #ffd1e8 0%, #ff85b3 45%, #e83e8c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      color: var(--lotus-dark);
+      position: relative;
+      padding: 20px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Cánh hoa sen rơi nền */
+    .petal {
+      position: fixed;
+      top: -10%;
+      background: linear-gradient(135deg, #fff0f6, #ff85c0);
+      border-radius: 150% 0 150% 0;
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 1;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg) translateX(0); }
+      50% { transform: translateY(55vh) rotate(180deg) translateX(25px); }
+      100% { transform: translateY(115vh) rotate(360deg) translateX(-15px); }
+    }
+
+    /* Đĩa nhạc góc phải */
+    .music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: linear-gradient(135deg, #ff5e9c, #c9186b);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 4px 15px rgba(201, 24, 107, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    .music-btn.playing {
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Khung chính */
+    .stage {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 10;
+      width: 100%;
+      max-width: 430px;
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .stage.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .title-script {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.3rem;
+      color: #fff;
+      text-shadow: 0 3px 12px rgba(156, 20, 88, 0.45);
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 4px 15px rgba(156, 20, 88, 0.15);
+      margin-bottom: 35px;
+    }
+
+    /* --- MÀN 1: HỘP QUÀ --- */
+    .gift-wrapper {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      cursor: pointer;
+      margin: 20px 0 30px;
+      animation: floatBox 2.5s ease-in-out infinite;
+    }
+
+    @keyframes floatBox {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .gift-wrapper.shake {
+      animation: shakeBox 0.4s ease;
+    }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(-10deg) scale(1.1); }
+      50% { transform: rotate(10deg) scale(1.1); }
+      75% { transform: rotate(-6deg) scale(1.05); }
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 15px;
+      left: -8px;
+      width: 186px;
+      height: 40px;
+      background: linear-gradient(135deg, #ff4d94, #d61c72);
+      border-radius: 10px;
+      z-index: 3;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.18);
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s;
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 100%;
+      background: #fff0f6;
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 42px;
+      z-index: 4;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.15));
+      transition: transform 0.6s, opacity 0.5s;
+    }
+
+    .gift-box {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 170px;
+      height: 120px;
+      background: linear-gradient(180deg, #ff66a3, #e83e8c);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 15px 30px rgba(156, 20, 88, 0.35);
+      overflow: hidden;
+    }
+
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 100%;
+      background: #ffe3f1;
+    }
+
+    .gift-wrapper.opened .gift-lid,
+    .gift-wrapper.opened .gift-bow {
+      transform: translateY(-90px) rotate(18deg);
+      opacity: 0;
+    }
+
+    /* --- MÀN 2: BÁNH KEM & THỔI NẾN --- */
+    .cake-container {
+      position: relative;
+      width: 220px;
+      height: 200px;
+      margin: 15px 0 25px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .candle {
+      width: 14px;
+      height: 46px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 6px, #ff7eb3 6px, #ff7eb3 12px);
+      border-radius: 4px;
+      position: relative;
+      z-index: 3;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .flame {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 24px;
+      background: radial-gradient(circle at 50% 80%, #fff 10%, #ffeb3b 50%, #ff5722 95%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: 0 0 18px #ffeb3b, 0 0 35px #ff9800;
+      animation: flicker 0.15s infinite alternate;
+      cursor: pointer;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .flame.out {
+      opacity: 0;
+      transform: translateX(-50%) scale(0);
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform: translateX(-50%) scale(1.08) rotate(2deg); }
+    }
+
+    .cake-top {
+      width: 140px;
+      height: 52px;
+      background: #ffb3d9;
+      border-radius: 14px 14px 4px 4px;
+      position: relative;
+      box-shadow: inset 0 8px 0 #fff0f6;
+    }
+
+    .cake-bottom {
+      width: 190px;
+      height: 66px;
+      background: #ff66a3;
+      border-radius: 14px 14px 16px 16px;
+      position: relative;
+      box-shadow: inset 0 10px 0 #ffe3f1, 0 12px 25px rgba(156, 20, 88, 0.3);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-lotus {
+      background: linear-gradient(135deg, #fff, #ffe3f1);
+      color: var(--lotus-dark);
+      border: 2px solid #fff;
+      padding: 12px 22px;
+      border-radius: 99px;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(156, 20, 88, 0.25);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-lotus:active {
+      transform: scale(0.96);
+    }
+
+    .btn-lotus.primary {
+      background: linear-gradient(135deg, #d61c72, #9c1458);
+      color: #fff;
+      border: none;
+    }
+
+    /* --- MÀN 3: THIỆP CHÚC MỪNG --- */
+    .card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 45px rgba(156, 20, 88, 0.28);
+      width: 100%;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 26px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      transform: rotate(-2deg);
+      margin: 0 auto 18px;
+      max-width: 240px;
+      transition: transform 0.3s;
+    }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03);
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #ffe3f1;
+    }
+
+    .polaroid-caption {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.35rem;
+      color: var(--lotus-deep);
+      margin-top: 8px;
+    }
+
+    .card-heading {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--lotus-deep);
+      margin-bottom: 12px;
+    }
+
+    .message-box {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #5c1338;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 15px;
+      border-radius: 16px;
+      min-height: 125px;
+      margin-bottom: 18px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti-canvas"></canvas>
+  <button id="music-btn" class="music-btn" title="Bật/Tắt nhạc">🎵</button>
+
+  <!-- MÀN 1: HỘP QUÀ -->
+  <section id="stage-1" class="stage active">
+    <h1 class="title-script">Gửi Công Chúa Của Anh 🌸</h1>
+    <p id="tap-hint" class="subtitle">Chạm 3 lần vào hộp quà để mở nhé! (0/3)</p>
+
+    <div id="gift-box" class="gift-wrapper">
+      <div class="gift-bow">🎀</div>
+      <div class="gift-lid"></div>
+      <div class="gift-box"></div>
+    </div>
+  </section>
+
+  <!-- MÀN 2: THỔI NẾN -->
+  <section id="stage-2" class="stage">
+    <h1 class="title-script">Happy Birthday! 🎂</h1>
+    <p id="candle-hint" class="subtitle">Ước một điều thật đẹp rồi thổi nến nha ✨</p>
+
+    <div class="cake-container">
+      <div class="candle">
+        <div id="flame" class="flame"></div>
+      </div>
+      <div class="cake-top"></div>
+      <div class="cake-bottom"></div>
+    </div>
+
+    <div class="btn-group">
+      <button id="mic-btn" class="btn-lotus primary">🎤 Bật Micro để thổi nến</button>
+      <button id="tap-blow-btn" class="btn-lotus">✨ Hoặc chạm vào đây để thổi tắt</button>
+    </div>
+  </section>
+
+  <!-- MÀN 3: THIỆP & ẢNH KỶ NIỆM -->
+  <section id="stage-3" class="stage">
+    <div class="card">
+      <div class="polaroid">
+        <!-- THAY LINK ẢNH CỦA HAI BẠN VÀO THUỘC TÍNH src BÊN DƯỚI (ví dụ: src="anh-ky-niem.jpg") -->
+        <img 
+          src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80" 
+          alt="Kỷ niệm của chúng mình" 
+        />
+        <!-- THAY CHÚ THÍCH DƯỚI ẢNH Ở ĐÂY -->
+        <div class="polaroid-caption">Ngày đặc biệt của em 💕</div>
+      </div>
+
+      <!-- THAY TIÊU ĐỀ LỜI CHÚC Ở ĐÂY -->
+      <h2 class="card-heading">Chúc Mừng Sinh Nhật Em Yêu!</h2>
+
+      <div id="typewriter-text" class="message-box"></div>
+
+      <button id="more-love-btn" class="btn-lotus primary">💖 Bắn thêm pháo tim</button>
+    </div>
+  </section>
+
+  <script>
+    // ==========================================
+    // 1. NỘI DUNG LỜI CHÚC (SỬA NỘI DUNG CỦA BẠN Ở ĐÂY)
+    // ==========================================
+    const BIRTHDAY_MESSAGE = `Chúc em bước sang tuổi mới luôn rạng rỡ, bình an và cười thật tươi mỗi ngày như những cánh hoa sen hồng này vậy.
+
+Cảm ơn em đã xuất hiện và làm thế giới của anh trở nên dịu dàng hơn rất nhiều. Mong mọi điều ước hôm nay của em đều sẽ thành hiện thực, và anh sẽ luôn ở bên đồng hành cùng em trong mọi chặng đường sắp tới!
+
+Yêu em thật nhiều! ❤️`;
+
+    // ==========================================
+    // 2. HIỆU ỨNG CÁNH HOA SEN RƠI NỀN
+    // ==========================================
+    function createPetals() {
+      for (let i = 0; i < 18; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = Math.random() * 14 + 10;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 0.75}px`;
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.animationDuration = `${Math.random() * 5 + 6}s`;
+        petal.style.animationDelay = `${Math.random() * 5}s`;
+        document.body.appendChild(petal);
+      }
+    }
+    createPetals();
+
+    // ==========================================
+    // 3. PHÁO GIẤY HỒNG CÁNH SEN (CONFETTI)
+    // ==========================================
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const colors = ['#ff4d94', '#ff85b3', '#ffe3f1', '#ffd166', '#ffffff', '#e83e8c'];
+
+    function launchConfetti(amount = 90) {
+      for (let i = 0; i < amount; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.7) * 16,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35; // trọng lực
+        p.rotation += p.vRot;
+        p.alpha -= 0.012;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(p.alpha, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+
+        if (p.alpha <= 0) particles.splice(idx, 1);
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    // ==========================================
+    // 4. NHẠC HỘP NHẠC HAPPY BIRTHDAY TỰ ĐỘNG
+    // ==========================================
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyTimer = null;
+    const musicBtn = document.getElementById('music-btn');
+
+    const notes = [
+      [392, 0.3], [392, 0.3], [440, 0.6], [392, 0.6], [523.25, 0.6], [493.88, 1.0],
+      [392, 0.3], [392, 0.3], [440, 0.6], [392, 0.6], [587.33, 0.6], [523.25, 1.0],
+      [392, 0.3], [392, 0.3], [783.99, 0.6], [659.25, 0.6], [523.25, 0.6], [493.88, 0.6], [440, 1.0],
+      [698.46, 0.3], [698.46, 0.3], [659.25, 0.6], [523.25, 0.6], [587.33, 0.6], [523.25, 1.2]
+    ];
+
+    function playMelody() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      let step = 0;
+      function nextNote() {
+        if (!isPlaying) return;
+        const [freq, dur] = notes[step % notes.length];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+
+        step++;
+        melodyTimer = setTimeout(nextNote, dur * 580);
+      }
+      nextNote();
+    }
+
+    function toggleMusic(forcePlay = false) {
+      if (forcePlay && isPlaying) return;
+      isPlaying = forcePlay ? true : !isPlaying;
+      if (isPlaying) {
+        musicBtn.classList.add('playing');
+        playMelody();
+      } else {
+        musicBtn.classList.remove('playing');
+        clearTimeout(melodyTimer);
+      }
+    }
+
+    musicBtn.addEventListener('click', () => toggleMusic());
+
+    // ==========================================
+    // 5. LOGIC CHUYỂN MÀN TƯƠNG TÁC
+    // ==========================================
+    let tapCount = 0;
+    const giftBox = document.getElementById('gift-box');
+    const tapHint = document.getElementById('tap-hint');
+
+    giftBox.addEventListener('click', () => {
+      toggleMusic(true); // Tự bật nhạc nhẹ nhàng khi chạm lần đầu
+      tapCount++;
+      giftBox.classList.remove('shake');
+      void giftBox.offsetWidth;
+      giftBox.classList.add('shake');
+
+      if (tapCount < 3) {
+        tapHint.textContent = `Chạm 3 lần vào hộp quà để mở nhé! (${tapCount}/3)`;
+        launchConfetti(25);
+      } else {
+        tapHint.textContent = 'Mở quà thôiii! 🎉';
+        giftBox.classList.add('opened');
+        launchConfetti(110);
+        setTimeout(() => {
+          document.getElementById('stage-1').classList.remove('active');
+          document.getElementById('stage-2').classList.add('active');
+        }, 900);
+      }
+    });
+
+    // Thổi nến
+    const flame = document.getElementById('flame');
+    const micBtn = document.getElementById('mic-btn');
+    const tapBlowBtn = document.getElementById('tap-blow-btn');
+    const candleHint = document.getElementById('candle-hint');
+    let candleBlown = false;
+    let micStream = null;
+
+    function blowOutCandle() {
+      if (candleBlown) return;
+      candleBlown = true;
+      flame.classList.add('out');
+      candleHint.textContent = 'Điều ước đã được gửi đi! 🌸✨';
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+
+      launchConfetti(130);
+      setTimeout(() => {
+        document.getElementById('stage-2').classList.remove('active');
+        document.getElementById('stage-3').classList.add('active');
+        startTypewriter();
+      }, 1100);
+    }
+
+    tapBlowBtn.addEventListener('click', blowOutCandle);
+    flame.addEventListener('click', blowOutCandle);
+
+    micBtn.addEventListener('click', async () => {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micBtn.textContent = '🌬️ Hãy thổi mạnh vào micro điện thoại...';
+        const micCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = micCtx.createMediaStreamSource(micStream);
+        const analyser = micCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        function detectBlow() {
+          if (candleBlown) return;
+          analyser.getByteFrequencyData(dataArray);
+          const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+          if (avg > 55) { // Ngưỡng âm thanh khi thổi
+            blowOutCandle();
+          } else {
+            requestAnimationFrame(detectBlow);
+          }
+        }
+        detectBlow();
+      } catch (err) {
+        micBtn.textContent = 'Không bật được Micro - Chạm nút dưới nhé!';
+      }
+    });
+
+    // Hiệu ứng gõ chữ (Typewriter)
+    function startTypewriter() {
+      const target = document.getElementById('typewriter-text');
+      let i = 0;
+      function type() {
+        if (i < BIRTHDAY_MESSAGE.length) {
+          target.textContent += BIRTHDAY_MESSAGE.charAt(i);
+          i++;
+          setTimeout(type, 32);
+        }
+      }
+      type();
+    }
+
+    document.getElementById('more-love-btn').addEventListener('click', () => {
+      launchConfetti(95);
+    });
+  </script>
+</body>
+</html>
